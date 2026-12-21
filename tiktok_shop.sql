@@ -67,32 +67,6 @@ INSERT INTO `detail_pesanan` (`ID_Pesanan`, `ID_Produk`, `Kode_Varian`, `Jumlah`
 ('18', '8', 'M-HJU', '1', '45000.00'),
 ('21', '4', 'L-ABU', '5', '175000.00');
 
--- tabel: isi_keranjang
-DROP TABLE IF EXISTS `isi_keranjang`;
-CREATE TABLE `isi_keranjang` (
-  `ID_Keranjang` int NOT NULL,
-  `ID_Produk` int NOT NULL,
-  `Kode_Varian` varchar(10) NOT NULL,
-  `Jumlah` int NOT NULL,
-  PRIMARY KEY (`ID_Keranjang`,`ID_Produk`,`Kode_Varian`),
-  KEY `fk_isi_varian` (`ID_Produk`,`Kode_Varian`),
-  CONSTRAINT `fk_isi_keranjang` FOREIGN KEY (`ID_Keranjang`) REFERENCES `keranjang` (`ID_Keranjang`) ON DELETE CASCADE,
-  CONSTRAINT `fk_isi_varian` FOREIGN KEY (`ID_Produk`, `Kode_Varian`) REFERENCES `varian_produk` (`ID_Produk`, `Kode_Varian`) ON DELETE CASCADE,
-  CONSTRAINT `chk_isi_jumlah` CHECK ((`Jumlah` >= 1))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- data: isi_keranjang
-INSERT INTO `isi_keranjang` (`ID_Keranjang`, `ID_Produk`, `Kode_Varian`, `Jumlah`) VALUES
-('1', '1', 'M-HTM', '2'),
-('1', '3', '30-HTM', '1'),
-('2', '5', 'S-PNK', '1'),
-('3', '4', 'L-ABU', '1'),
-('3', '6', 'M-NVY', '2'),
-('4', '2', 'M-MRH', '1'),
-('5', '7', '32-BRU', '1'),
-('6', '1', 'L-PTH', '3'),
-('6', '6', 'M-PTH', '1');
-
 -- tabel: kategori
 DROP TABLE IF EXISTS `kategori`;
 CREATE TABLE `kategori` (
@@ -109,27 +83,6 @@ INSERT INTO `kategori` (`ID_Kategori`, `Nama_Kategori`) VALUES
 ('4', 'Jaket'),
 ('1', 'Kaos'),
 ('2', 'Kemeja');
-
--- tabel: keranjang
-DROP TABLE IF EXISTS `keranjang`;
-CREATE TABLE `keranjang` (
-  `ID_Keranjang` int NOT NULL AUTO_INCREMENT,
-  `ID_Pengguna` int NOT NULL,
-  `Status_Keranjang` varchar(15) NOT NULL DEFAULT 'Aktif',
-  PRIMARY KEY (`ID_Keranjang`),
-  UNIQUE KEY `uq_keranjang_pembeli` (`ID_Pengguna`),
-  CONSTRAINT `fk_keranjang_pembeli` FOREIGN KEY (`ID_Pengguna`) REFERENCES `pembeli` (`ID_Pengguna`) ON DELETE RESTRICT,
-  CONSTRAINT `chk_keranjang_status` CHECK ((`Status_Keranjang` in (_utf8mb4'Aktif',_utf8mb4'Checkout')))
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- data: keranjang
-INSERT INTO `keranjang` (`ID_Keranjang`, `ID_Pengguna`, `Status_Keranjang`) VALUES
-('1', '6', 'Aktif'),
-('2', '7', 'Aktif'),
-('3', '8', 'Aktif'),
-('4', '9', 'Checkout'),
-('5', '10', 'Aktif'),
-('6', '11', 'Aktif');
 
 -- tabel: pembayaran
 DROP TABLE IF EXISTS `pembayaran`;
@@ -323,36 +276,6 @@ INSERT INTO `produk` (`ID_Produk`, `Nama_Produk`, `Deskripsi`, `Persentase_Disko
 ('10', 'Kaos Lucu', NULL, '50.00', '2026-12-30 23:59:59', '1', '3', '1'),
 ('11', 'Kaos', NULL, '10.00', '2026-12-20 23:59:59', '1', '10', '3');
 
--- tabel: retur
-DROP TABLE IF EXISTS `retur`;
-CREATE TABLE `retur` (
-  `ID_Retur` int NOT NULL AUTO_INCREMENT,
-  `ID_Pesanan` int NOT NULL,
-  `ID_Admin` int DEFAULT NULL,
-  `Alasan_Retur` varchar(255) NOT NULL,
-  `Status_Retur` varchar(15) NOT NULL DEFAULT 'Diajukan',
-  `Tanggal_Diajukan` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `Tanggal_Respons` datetime DEFAULT NULL,
-  PRIMARY KEY (`ID_Retur`),
-  UNIQUE KEY `uq_retur_pesanan` (`ID_Pesanan`),
-  KEY `fk_retur_admin` (`ID_Admin`),
-  KEY `idx_retur_status` (`Status_Retur`,`Tanggal_Diajukan`),
-  CONSTRAINT `fk_retur_admin` FOREIGN KEY (`ID_Admin`) REFERENCES `admin` (`ID_Pengguna`) ON DELETE RESTRICT,
-  CONSTRAINT `fk_retur_pesanan` FOREIGN KEY (`ID_Pesanan`) REFERENCES `pesanan` (`ID_Pesanan`) ON DELETE RESTRICT,
-  CONSTRAINT `chk_retur_respons` CHECK (((`ID_Admin` is null) = (`Tanggal_Respons` is null))),
-  CONSTRAINT `chk_retur_status` CHECK ((`Status_Retur` in (_utf8mb4'Diajukan',_utf8mb4'Disetujui',_utf8mb4'Ditolak',_utf8mb4'Banding'))),
-  CONSTRAINT `chk_retur_urutan` CHECK (((`Tanggal_Respons` is null) or (`Tanggal_Respons` >= `Tanggal_Diajukan`)))
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- data: retur
-INSERT INTO `retur` (`ID_Retur`, `ID_Pesanan`, `ID_Admin`, `Alasan_Retur`, `Status_Retur`, `Tanggal_Diajukan`, `Tanggal_Respons`) VALUES
-('1', '1', '1', 'Salah ukuran, kemeja terlalu sempit', 'Disetujui', '2026-10-08 10:00:00', '2026-10-09 09:00:00'),
-('2', '2', '2', 'Produk cacat, jahitan celana lepas', 'Disetujui', '2026-10-12 14:00:00', '2026-10-13 16:00:00'),
-('3', '3', '1', 'Warna dress tidak sesuai dengan foto', 'Ditolak', '2026-10-15 08:30:00', '2026-10-16 20:00:00'),
-('4', '4', '3', 'Ukuran hoodie terlalu kecil', 'Banding', '2026-10-18 19:00:00', '2026-10-20 18:00:00'),
-('5', '5', NULL, 'Kancing celana jeans lepas saat pertama pakai', 'Diajukan', '2026-10-21 09:00:00', NULL),
-('6', '7', NULL, 'Salah ukuran, kaos polo kebesaran', 'Diajukan', '2026-11-10 15:00:00', NULL);
-
 -- tabel: varian_produk
 DROP TABLE IF EXISTS `varian_produk`;
 CREATE TABLE `varian_produk` (
@@ -452,58 +375,6 @@ CREATE TRIGGER `trg_produk_diskon_tanggal_upd` BEFORE UPDATE ON `produk` FOR EAC
      AND NEW.Masa_Berlaku_Diskon < NOW() THEN
     SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'Masa berlaku diskon tidak boleh menggunakan tanggal atau waktu yang sudah lewat.';
-  END IF;
-END$$
-
--- trigger: trg_retur_batas_6hari_ins
-DROP TRIGGER IF EXISTS `trg_retur_batas_6hari_ins`$$
-CREATE TRIGGER `trg_retur_batas_6hari_ins` BEFORE INSERT ON `retur` FOR EACH ROW BEGIN
-  DECLARE v_diterima DATETIME;
-  SELECT Tanggal_Diterima INTO v_diterima
-    FROM pengiriman WHERE ID_Pesanan = NEW.ID_Pesanan;
-  IF v_diterima IS NULL THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Retur ditolak: barang pada pesanan ini belum tercatat diterima';
-  ELSEIF NEW.Tanggal_Diajukan < v_diterima
-      OR NEW.Tanggal_Diajukan > DATE_ADD(v_diterima, INTERVAL 6 DAY) THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Retur ditolak: pengajuan melebihi 6 hari sejak barang diterima';
-  END IF;
-END$$
-
--- trigger: trg_retur_respons_48jam_ins
-DROP TRIGGER IF EXISTS `trg_retur_respons_48jam_ins`$$
-CREATE TRIGGER `trg_retur_respons_48jam_ins` BEFORE INSERT ON `retur` FOR EACH ROW BEGIN
-  IF NEW.Tanggal_Respons IS NOT NULL
-     AND NEW.Tanggal_Respons > DATE_ADD(NEW.Tanggal_Diajukan, INTERVAL 48 HOUR) THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Respons retur melebihi batas 48 jam sejak pengajuan';
-  END IF;
-END$$
-
--- trigger: trg_retur_batas_6hari_upd
-DROP TRIGGER IF EXISTS `trg_retur_batas_6hari_upd`$$
-CREATE TRIGGER `trg_retur_batas_6hari_upd` BEFORE UPDATE ON `retur` FOR EACH ROW BEGIN
-  DECLARE v_diterima DATETIME;
-  IF NEW.Tanggal_Diajukan <> OLD.Tanggal_Diajukan OR NEW.ID_Pesanan <> OLD.ID_Pesanan THEN
-    SELECT Tanggal_Diterima INTO v_diterima
-      FROM pengiriman WHERE ID_Pesanan = NEW.ID_Pesanan;
-    IF v_diterima IS NULL
-       OR NEW.Tanggal_Diajukan < v_diterima
-       OR NEW.Tanggal_Diajukan > DATE_ADD(v_diterima, INTERVAL 6 DAY) THEN
-      SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'Retur ditolak: pengajuan melebihi 6 hari sejak barang diterima';
-    END IF;
-  END IF;
-END$$
-
--- trigger: trg_retur_respons_48jam_upd
-DROP TRIGGER IF EXISTS `trg_retur_respons_48jam_upd`$$
-CREATE TRIGGER `trg_retur_respons_48jam_upd` BEFORE UPDATE ON `retur` FOR EACH ROW BEGIN
-  IF NEW.Tanggal_Respons IS NOT NULL
-     AND NEW.Tanggal_Respons > DATE_ADD(NEW.Tanggal_Diajukan, INTERVAL 48 HOUR) THEN
-    SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Respons retur melebihi batas 48 jam sejak pengajuan';
   END IF;
 END$$
 
